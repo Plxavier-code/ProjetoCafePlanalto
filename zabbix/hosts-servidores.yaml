@@ -1,0 +1,62 @@
+zabbix_export:
+  version: '8.0'
+  host_groups:
+    - uuid: b9b9587539a84f99bc2a0765731b42b4
+      name: CafePlanalto/Servidores
+  hosts:
+    - host: api
+      name: api
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: CafePlanalto/Servidores
+      interfaces:
+        - ip: 172.20.10.21
+          interface_ref: if1
+    - host: db
+      name: db
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'PostgreSQL by Zabbix agent 2'
+      groups:
+        - name: CafePlanalto/Servidores
+      interfaces:
+        - ip: 172.20.10.22
+          interface_ref: if1
+      macros:
+        - macro: '{$PG.CONNSTRING.AGENT2}'
+          value: 'tcp://127.0.0.1:5432'
+          description: 'URI or named session of the PostgreSQL instance.'
+        - macro: '{$PG.DATABASE}'
+          value: loja
+          description: 'Default PostgreSQL database for the connection.'
+        - macro: '{$PG.PASSWORD}'
+          type: SECRET_TEXT
+          description: 'PostgreSQL user password.'
+        - macro: '{$PG.USER}'
+          value: monitor
+          description: 'PostgreSQL username.'
+    - host: dns
+      name: dns
+      templates:
+        - name: 'Linux by Zabbix agent'
+      groups:
+        - name: CafePlanalto/Servidores
+      interfaces:
+        - ip: 172.20.10.10
+          interface_ref: if1
+      macros:
+        - macro: '{$PG.PASSWORD}'
+          value: monitor123
+        - macro: '{$PG.USER}'
+          value: monitor
+    - host: web
+      name: web
+      templates:
+        - name: 'Linux by Zabbix agent'
+        - name: 'Nginx by Zabbix agent'
+      groups:
+        - name: CafePlanalto/Servidores
+      interfaces:
+        - ip: 172.20.10.20
+          interface_ref: if1
