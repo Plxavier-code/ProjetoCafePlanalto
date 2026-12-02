@@ -3,7 +3,7 @@ TOPO    := topologia.clab.yml
 BRIDGES := sw-servicos sw-gerencia sw-filial
 C       := clab-cafeplanalto
 
-.PHONY: build bridges up down wait test test-app logs	recuperar
+.PHONY: build bridges up down wait test test-app logs	recuperar	rota-wan
 
 build:
 	docker build -t cafeplanalto/roteador:latest docker/roteador
@@ -65,3 +65,8 @@ logs:
 recuperar:
 	@test -n "$(NO)" || (echo "uso: make recuperar NO=db|dns|web|api|cliente-carga|sonda"; exit 1)
 	./scripts/recuperar.sh $(NO)
+
+rota-wan:
+	docker exec clab-cafeplanalto-r-filial ip route replace 172.20.10.0/24 via 10.0.0.1
+	docker exec clab-cafeplanalto-r-filial ip route replace 172.20.99.0/24 via 10.0.0.1
+	docker exec clab-cafeplanalto-r-matriz ip route replace 172.20.20.0/24 via 10.0.0.2
