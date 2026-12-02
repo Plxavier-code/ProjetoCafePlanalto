@@ -109,6 +109,59 @@ topology:
         - ip route add 10.0.0.0/30 via 172.20.20.1
         - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
 
+    # --- ZABBIX (Pedro) ---
+    zabbix-db:
+      kind: linux
+      image: cafeplanalto/zabbix-db:latest
+      memory: 768mb
+      env:
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix123
+        POSTGRES_DB: zabbix
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.12/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
+
+    zabbix-server:
+      kind: linux
+      image: cafeplanalto/zabbix-server:latest
+      user: root
+      memory: 640mb
+      env:
+        DB_SERVER_HOST: 172.20.99.12
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix123
+        POSTGRES_DB: zabbix
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.10/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
+
+    zabbix-web:
+      kind: linux
+      image: cafeplanalto/zabbix-web:latest
+      user: root
+      memory: 384mb
+      env:
+        ZBX_SERVER_HOST: 172.20.99.10
+        DB_SERVER_HOST: 172.20.99.12
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix123
+        POSTGRES_DB: zabbix
+        PHP_TZ: America/Bahia
+        ZBX_SERVER_NAME: Cafe Planalto
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.11/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+        - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
+
   links:
     - endpoints: ["r-matriz:eth1", "r-filial:eth1"]
     - endpoints: ["r-matriz:eth2", "sw-servicos:s1"]
@@ -120,3 +173,8 @@ topology:
     - endpoints: ["r-filial:eth2", "sw-filial:f1"]
     - endpoints: ["cliente-carga:eth1", "sw-filial:f2"]
     - endpoints: ["sonda:eth1", "sw-filial:f3"]
+
+    # --- ZABBIX (Pedro) ---
+    - endpoints: ["zabbix-server:eth1", "sw-gerencia:g2"]
+    - endpoints: ["zabbix-web:eth1", "sw-gerencia:g3"]
+    - endpoints: ["zabbix-db:eth1", "sw-gerencia:g4"]

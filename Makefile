@@ -13,6 +13,9 @@ build:
 	docker build -t cafeplanalto/api:latest docker/api
 	docker build -t cafeplanalto/web:latest docker/web
 	docker build -t cafeplanalto/carga:latest carga
+	docker build -t cafeplanalto/zabbix-db:latest docker/zabbix-db
+	docker build -t cafeplanalto/zabbix-server:latest docker/zabbix-server
+	docker build -t cafeplanalto/zabbix-web:latest docker/zabbix-web
 
 bridges:
 	sudo -v

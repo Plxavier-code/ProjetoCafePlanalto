@@ -1,6 +1,6 @@
 #!/bin/bash
 # Reconecta um no na rede do laboratorio depois de "docker stop" + "docker start".
-# Uso: scripts/recuperar.sh db|dns|web|api|cliente-carga|sonda
+# Uso: scripts/recuperar.sh db|dns|web|api|cliente-carga|sonda|zabbix-server|zabbix-web|zabbix-db
 set -e
 NO="$1"
 
@@ -11,7 +11,10 @@ case "$NO" in
   db)            BR=sw-servicos; PORTA=s5; IP=172.20.10.22/24; GW=172.20.10.1 ;;
   cliente-carga) BR=sw-filial;   PORTA=f2; IP=172.20.20.20/24; GW=172.20.20.1 ;;
   sonda)         BR=sw-filial;   PORTA=f3; IP=172.20.20.30/24; GW=172.20.20.1 ;;
-  *) echo "uso: $0 db|dns|web|api|cliente-carga|sonda"; exit 1 ;;
+zabbix-server) BR=sw-gerencia; PORTA=g2; IP=172.20.99.10/24; GW=172.20.99.1 ;;
+zabbix-web)    BR=sw-gerencia; PORTA=g3; IP=172.20.99.11/24; GW=172.20.99.1 ;;
+zabbix-db)     BR=sw-gerencia; PORTA=g4; IP=172.20.99.12/24; GW=172.20.99.1 ;;
+  *) echo "uso: $0 db|dns|web|api|cliente-carga|sonda|zabbix-server|zabbix-web|zabbix-db"; exit 1 ;;
 esac
 
 C="clab-cafeplanalto-$NO"
