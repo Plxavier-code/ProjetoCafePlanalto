@@ -24,7 +24,8 @@ bridges:
 		sudo iptables -I FORWARD -i sw-+ -o sw-+ -j ACCEPT
 
 up: build bridges
-	sudo containerlab deploy -t $(TOPO) --reconfigure
+	sudo containerlab deploy -t $(TOPO) --reconfigure	
+	docker update --restart=no $$(docker ps -q --filter name=clab-cafeplanalto)
 
 down:
 	-sudo containerlab destroy -t $(TOPO) --cleanup
