@@ -18,6 +18,7 @@ topology:
         - ip addr add 172.20.10.1/24 dev eth2
         - ip addr add 172.20.99.1/24 dev eth3
         - ip route add 172.20.20.0/24 via 10.0.0.2
+        - snmpd -Lf /var/log/snmpd.log -C -c /etc/snmp/snmpd.conf udp:161
 
     r-filial:
       kind: linux
@@ -30,6 +31,7 @@ topology:
         - ip addr add 172.20.20.1/24 dev eth2
         - ip route add 172.20.10.0/24 via 10.0.0.1
         - ip route add 172.20.99.0/24 via 10.0.0.1
+        - snmpd -Lf /var/log/snmpd.log -C -c /etc/snmp/snmpd.conf udp:161
 
     sw-servicos:
       kind: bridge
@@ -161,6 +163,7 @@ topology:
         - ip route add 172.20.0.0/16 via 172.20.99.1
         - ip route add 10.0.0.0/30 via 172.20.99.1
         - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
+        
 
   links:
     - endpoints: ["r-matriz:eth1", "r-filial:eth1"]
