@@ -11,10 +11,16 @@ case "$NO" in
   db)            BR=sw-servicos; PORTA=s5; IP=172.20.10.22/24; GW=172.20.10.1 ;;
   cliente-carga) BR=sw-filial;   PORTA=f2; IP=172.20.20.20/24; GW=172.20.20.1 ;;
   sonda)         BR=sw-filial;   PORTA=f3; IP=172.20.20.30/24; GW=172.20.20.1 ;;
-zabbix-server) BR=sw-gerencia; PORTA=g2; IP=172.20.99.10/24; GW=172.20.99.1 ;;
-zabbix-web)    BR=sw-gerencia; PORTA=g3; IP=172.20.99.11/24; GW=172.20.99.1 ;;
-zabbix-db)     BR=sw-gerencia; PORTA=g4; IP=172.20.99.12/24; GW=172.20.99.1 ;;
-  *) echo "uso: $0 db|dns|web|api|cliente-carga|sonda|zabbix-server|zabbix-web|zabbix-db"; exit 1 ;;
+  zabbix-server) BR=sw-gerencia; PORTA=g2; IP=172.20.99.10/24; GW=172.20.99.1 ;;
+  zabbix-web)    BR=sw-gerencia; PORTA=g3; IP=172.20.99.11/24; GW=172.20.99.1 ;;
+  zabbix-db)     BR=sw-gerencia; PORTA=g4; IP=172.20.99.12/24; GW=172.20.99.1 ;;
+  prometheus)    BR=sw-gerencia; PORTA=g5; IP=172.20.99.20/24; GW=172.20.99.1 ;;
+  alertmanager)  BR=sw-gerencia; PORTA=g6; IP=172.20.99.21/24; GW=172.20.99.1 ;;
+  grafana)       BR=sw-gerencia; PORTA=g7; IP=172.20.99.22/24; GW=172.20.99.1 ;;
+  loki)          BR=sw-gerencia; PORTA=g8; IP=172.20.99.23/24; GW=172.20.99.1 ;;
+  alloy)         BR=sw-gerencia; PORTA=g9; IP=172.20.99.24/24; GW=172.20.99.1 ;;
+  cadvisor)      BR=sw-gerencia; PORTA=g10; IP=172.20.99.25/24; GW=172.20.99.1 ;;
+  *) echo "uso: $0 db|dns|web|api|cliente-carga|sonda|zabbix-server|zabbix-web|zabbix-db|prometheus|alertmanager|grafana|loki|alloy|cadvisor"; exit 1 ;;
 esac
 
 C="clab-cafeplanalto-$NO"

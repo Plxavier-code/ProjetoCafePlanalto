@@ -22,7 +22,7 @@ pool = ConnectionPool(DSN, min_size=2, max_size=10, timeout=3, open=False,
 # ---------- Metricas (o Prometheus acrescenta _total nos Counters) ----------
 REQS = Counter("http_requests", "Requisicoes HTTP", ["rota", "metodo", "status"])
 DUR = Histogram("http_request_duration_seconds", "Duracao das requisicoes", ["rota"],
-                buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5))
+                buckets=(0.05, 0.1, 0.25, 0.3, 0.5, 1, 2.5, 5))
 PEDIDOS = Counter("pedidos_criados", "Pedidos criados")
 VALOR = Counter("pedidos_valor_reais", "Faturamento em reais")
 EM_USO = Gauge("db_pool_conexoes_em_uso", "Conexoes do pool em uso")

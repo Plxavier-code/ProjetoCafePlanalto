@@ -103,7 +103,11 @@ topology:
 
     sonda:
       kind: linux
-      image: cafeplanalto/host:latest
+      image: cafeplanalto/sonda:latest
+      memory: 128mb
+      binds:
+        - prometheus/blackbox.yml:/etc/blackbox.yml:ro
+      cmd: blackbox_exporter --config.file=/etc/blackbox.yml
       exec:
         - ip link set eth1 up
         - ip addr add 172.20.20.30/24 dev eth1
@@ -164,6 +168,93 @@ topology:
         - ip route add 10.0.0.0/30 via 172.20.99.1
         - sh -c "echo 'nameserver 172.20.10.10' > /etc/resolv.conf"
         
+    prometheus:
+      kind: linux
+      image: cafeplanalto/prometheus:latest
+      memory: 512mb
+      binds:
+        - prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        - prometheus/rules:/etc/prometheus/rules:ro
+      cmd: prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/tmp/prometheus --storage.tsdb.retention.time=3d
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.20/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    alertmanager:
+      kind: linux
+      image: cafeplanalto/alertmanager:latest
+      memory: 128mb
+      binds:
+        - alertmanager:/etc/alertmanager:ro
+      cmd: alertmanager --config.file=/etc/alertmanager/runtime.env --storage.path=/tmp/alertmanager
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.21/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    grafana:
+      kind: linux
+      image: cafeplanalto/grafana:latest
+      memory: 512mb
+      binds:
+        - grafana/provisioning:/etc/grafana/provisioning:ro
+        - grafana/dashboards:/var/lib/grafana/dashboards:ro
+      env:
+        GF_SECURITY_ADMIN_USER: admin
+        GF_SECURITY_ADMIN_PASSWORD: admin
+        GF_USERS_ALLOW_SIGN_UP: "false"
+        GF_SERVER_HTTP_PORT: "3000"
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.22/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    loki:
+      kind: linux
+      image: cafeplanalto/loki:latest
+      memory: 512mb
+      binds:
+        - loki/loki.yml:/etc/loki/loki.yml:ro
+      cmd: loki -config.file=/etc/loki/loki.yml
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.23/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    alloy:
+      kind: linux
+      image: cafeplanalto/alloy:latest
+      memory: 256mb
+      binds:
+        - alloy/config.alloy:/etc/alloy/config.alloy:ro
+        - /var/run/docker.sock:/var/run/docker.sock:ro
+      cmd: run --storage.path=/tmp/alloy /etc/alloy/config.alloy
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.24/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
+
+    cadvisor:
+      kind: linux
+      image: cafeplanalto/cadvisor:latest
+      memory: 256mb
+      binds:
+        - /:/rootfs:ro
+        - /var/run:/var/run:ro
+        - /sys:/sys:ro
+        - /var/lib/docker:/var/lib/docker:ro
+      cmd: --docker_only=true --housekeeping_interval=15s
+      exec:
+        - ip link set eth1 up
+        - ip addr add 172.20.99.25/24 dev eth1
+        - ip route add 172.20.0.0/16 via 172.20.99.1
+        - ip route add 10.0.0.0/30 via 172.20.99.1
 
   links:
     - endpoints: ["r-matriz:eth1", "r-filial:eth1"]
@@ -181,3 +272,9 @@ topology:
     - endpoints: ["zabbix-server:eth1", "sw-gerencia:g2"]
     - endpoints: ["zabbix-web:eth1", "sw-gerencia:g3"]
     - endpoints: ["zabbix-db:eth1", "sw-gerencia:g4"]
+    - endpoints: ["prometheus:eth1", "sw-gerencia:g5"]
+    - endpoints: ["alertmanager:eth1", "sw-gerencia:g6"]
+    - endpoints: ["grafana:eth1", "sw-gerencia:g7"]
+    - endpoints: ["loki:eth1", "sw-gerencia:g8"]
+    - endpoints: ["alloy:eth1", "sw-gerencia:g9"]
+    - endpoints: ["cadvisor:eth1", "sw-gerencia:g10"]

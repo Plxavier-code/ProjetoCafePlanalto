@@ -1,0 +1,41 @@
+groups:
+- name: cafeplanalto
+  rules:
+  - alert: AlvoIndisponivel
+    expr: up == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Alvo indisponível
+  - alert: SondaFalhou
+    expr: probe_success == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Falha de sonda
+  - alert: LojaErros
+    expr: (sum(rate(http_requests_total{rota=~"/produtos|/pedidos",status=~"5.."}[2m]))
+      / sum(rate(http_requests_total{rota=~"/produtos|/pedidos"}[2m]))) > 0.05
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Mais de 5% de erros
+  - alert: LojaLenta
+    expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{rota=~"/produtos|/pedidos"}[2m])))
+      > 0.3
+    for: 30s
+    labels:
+      severity: warning
+    annotations:
+      summary: p95 acima de 300ms
+  - alert: CPUAlta
+    expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])))
+      > 80
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: CPU acima de 80%
