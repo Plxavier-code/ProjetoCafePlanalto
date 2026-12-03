@@ -5,7 +5,7 @@ C       := clab-cafeplanalto
 
 .PHONY: build bridges up down wait test test-app logs	recuperar	rota-wan
 
-build:
+build: observabilidade
 	docker build -t cafeplanalto/roteador:latest docker/roteador
 	docker build -t cafeplanalto/host:latest docker/host
 	docker build -t cafeplanalto/dns:latest docker/dns
@@ -13,6 +13,13 @@ build:
 	docker build -t cafeplanalto/api:latest docker/api
 	docker build -t cafeplanalto/web:latest docker/web
 	docker build -t cafeplanalto/carga:latest carga
+
+.PHONY: observabilidade
+observabilidade:
+	bash alertmanager/preparar.sh
+	@for n in prometheus alertmanager grafana loki alloy cadvisor sonda; do \
+		docker build -t cafeplanalto/$$n:latest -f docker/observabilidade/$$n.Dockerfile docker/observabilidade || exit 1; \
+	done
 
 bridges:
 	sudo -v
