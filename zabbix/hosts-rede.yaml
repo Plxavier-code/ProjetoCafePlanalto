@@ -74,3 +74,25 @@ zabbix_export:
       interfaces:
         - ip: 10.0.0.1
           interface_ref: if1
+  triggers:
+    - expression: 'max(/cliente-carga/icmpping,#3)=0'
+      name: 'CP: cliente-carga inacessivel'
+      priority: HIGH
+      dependencies:
+        - name: 'CP: r-filial inacessivel'
+          expression: 'max(/r-filial/icmpping,#3)=0'
+    - expression: 'max(/wan-r-filial/icmpping,#3)=0'
+      name: 'CP: Enlace WAN fora'
+      priority: DISASTER
+    - expression: 'max(/r-filial/icmpping,#3)=0'
+      name: 'CP: r-filial inacessivel'
+      priority: HIGH
+      dependencies:
+        - name: 'CP: Enlace WAN fora'
+          expression: 'max(/wan-r-filial/icmpping,#3)=0'
+    - expression: 'max(/sonda/icmpping,#3)=0'
+      name: 'CP: sonda inacessivel'
+      priority: HIGH
+      dependencies:
+        - name: 'CP: r-filial inacessivel'
+          expression: 'max(/r-filial/icmpping,#3)=0'
