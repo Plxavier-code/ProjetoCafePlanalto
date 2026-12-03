@@ -1,0 +1,76 @@
+zabbix_export:
+  version: '8.0'
+  host_groups:
+    - uuid: d0107fd5c7d246eab81b8c71134775aa
+      name: CafePlanalto/Rede
+    - uuid: b1d5a4a0e8744ce4a1695895564c8d2c
+      name: CafePlanalto/Roteadores
+  hosts:
+    - host: cliente-carga
+      name: cliente-carga
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: CafePlanalto/Rede
+      interfaces:
+        - ip: 172.20.20.20
+          interface_ref: if1
+    - host: r-filial
+      name: r-filial
+      templates:
+        - name: 'Network Generic Device by SNMP'
+      groups:
+        - name: CafePlanalto/Roteadores
+      interfaces:
+        - type: SNMP
+          ip: 172.20.20.1
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: cafeplanalto
+    - host: r-matriz
+      name: r-matriz
+      templates:
+        - name: 'Network Generic Device by SNMP'
+      groups:
+        - name: CafePlanalto/Roteadores
+      interfaces:
+        - type: SNMP
+          ip: 172.20.99.1
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: cafeplanalto
+    - host: sonda
+      name: sonda
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: CafePlanalto/Rede
+      interfaces:
+        - ip: 172.20.20.30
+          interface_ref: if1
+    - host: wan-r-filial
+      name: wan-r-filial
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: CafePlanalto/Rede
+      interfaces:
+        - ip: 10.0.0.2
+          interface_ref: if1
+    - host: wan-r-matriz
+      name: wan-r-matriz
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: CafePlanalto/Rede
+      interfaces:
+        - ip: 10.0.0.1
+          interface_ref: if1
