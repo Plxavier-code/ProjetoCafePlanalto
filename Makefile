@@ -77,6 +77,9 @@ recuperar:
 	./scripts/recuperar.sh $(NO)
 
 rota-wan:
+	docker exec clab-cafeplanalto-r-filial ip link set eth1 up
 	docker exec clab-cafeplanalto-r-filial ip route replace 172.20.10.0/24 via 10.0.0.1
 	docker exec clab-cafeplanalto-r-filial ip route replace 172.20.99.0/24 via 10.0.0.1
+	docker exec clab-cafeplanalto-r-matriz ip route replace 172.20.20.0/24 via 10.0.0.2
 	docker exec clab-cafeplanalto-r-filial ip route
+	docker exec clab-cafeplanalto-r-matriz ip route
