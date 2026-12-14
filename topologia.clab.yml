@@ -120,6 +120,8 @@ topology:
       kind: linux
       image: cafeplanalto/zabbix-db:latest
       memory: 768mb
+      binds:
+        - /home/pedro/zabbix-dados:/var/lib/postgresql/data
       env:
         POSTGRES_USER: zabbix
         POSTGRES_PASSWORD: zabbix123
