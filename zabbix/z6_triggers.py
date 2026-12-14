@@ -47,9 +47,9 @@ for h in REDE:
 
 # 2) triggers proprias
 wan = garantir("wan-r-filial", "CP: Enlace WAN fora", "max(/wan-r-filial/icmpping,#3)=0", 5)
-rf = garantir("r-filial", "CP: r-filial inacessivel", "max(/r-filial/icmpping,#3)=0", 4)
-cc = garantir("cliente-carga", "CP: cliente-carga inacessivel", "max(/cliente-carga/icmpping,#3)=0", 4)
-so = garantir("sonda", "CP: sonda inacessivel", "max(/sonda/icmpping,#3)=0", 4)
+rf = garantir("r-filial", "CP: r-filial inacessivel", "max(/r-filial/icmpping,#3)=0 and last(/wan-r-filial/icmpping)=1", 4)
+cc = garantir("cliente-carga", "CP: cliente-carga inacessivel", "max(/cliente-carga/icmpping,#3)=0 and last(/r-filial/icmpping)=1", 4)
+so = garantir("sonda", "CP: sonda inacessivel", "max(/sonda/icmpping,#3)=0 and last(/r-filial/icmpping)=1", 4)
 
 # 3) dependencias
 for filho, pai in [(rf, wan), (cc, rf), (so, rf)]:
