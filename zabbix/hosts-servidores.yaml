@@ -60,3 +60,6 @@ zabbix_export:
       interfaces:
         - ip: 172.20.10.20
           interface_ref: if1
+      macros:
+        - macro: '{$NGINX.STUB_STATUS.PATH}'
+          value: stub_status

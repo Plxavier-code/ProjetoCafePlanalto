@@ -2,7 +2,22 @@
 """Z6: triggers de rede com dependencias. Idempotente. Requer ZABBIX_TOKEN no .env."""
 import json, os, urllib.request
 
-URL = os.environ.get("ZABBIX_URL", "http://172.30.0.6:8080/api_jsonrpc.php")
+def _url_api():
+    if os.environ.get("ZABBIX_URL"):
+        return os.environ["ZABBIX_URL"]
+    import subprocess
+    ip = subprocess.run(
+        ["docker", "inspect", "-f",
+         "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+         "clab-cafeplanalto-zabbix-web"],
+        capture_output=True, text=True,
+    ).stdout.strip()
+    if not ip:
+        raise SystemExit("z6: conteiner zabbix-web nao encontrado")
+    return f"http://{ip}:8080/api_jsonrpc.php"
+
+
+URL = _url_api()
 if "ZABBIX_TOKEN" not in os.environ and os.path.exists(".env"):
     for linha in open(".env"):
         if linha.startswith("ZABBIX_TOKEN="):
@@ -67,8 +82,8 @@ for h in ["api", "db", "dns", "web"]:
 for t in api("trigger.get", {"host": "r-filial", "search": {"description": "No SNMP data collection"},
                              "output": ["triggerid", "description"]}):
     try:
-        api("trigger.update", {"triggerid": t["triggerid"], "dependencies": [{"triggerid": wan}]})
-        print("dep r-filial: No SNMP data collection -> CP: Enlace WAN fora")
+        api("trigger.update", {"triggerid": t["triggerid"], "dependencies": [{"triggerid": wan}, {"triggerid": rf}]})
+        print("dep r-filial: No SNMP data collection -> CP: Enlace WAN fora, CP: r-filial inacessivel")
     except SystemExit:
         api("trigger.update", {"triggerid": t["triggerid"], "status": 1})
         print("off r-filial: No SNMP data collection (dependencia recusada em trigger herdada)")
@@ -76,6 +91,14 @@ for t in api("trigger.get", {"host": "r-filial", "search": {"description": "No S
 # 6) ruido: swap do host visto de dentro dos conteineres nao indica falha da loja
 for h in ["api", "db", "dns", "web"]:
     for t in api("trigger.get", {"host": h, "search": {"description": "High swap space usage"},
+                                 "output": ["triggerid", "description"]}):
+        api("trigger.update", {"triggerid": t["triggerid"], "status": 1})
+        print(f"off {h}: {t['description']}")
+
+# 7) eth1 dos roteadores: o Link down duplica o "CP: Enlace WAN fora"
+for h in ["r-matriz", "r-filial"]:
+    for t in api("trigger.get", {"host": h, "search": {"description": "eth1(): Link down"},
+                                 "filter": {"status": 0},
                                  "output": ["triggerid", "description"]}):
         api("trigger.update", {"triggerid": t["triggerid"], "status": 1})
         print(f"off {h}: {t['description']}")
