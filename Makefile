@@ -40,6 +40,7 @@ up: build bridges
 	-python3 zabbix/z5_web.py
 	-python3 zabbix/z6_triggers.py
 	-python3 zabbix/z7_mapa.py
+	-python3 zabbix/z8_telegram.py
 
 mapa:
 	python3 zabbix/z7_mapa.py
