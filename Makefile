@@ -37,6 +37,13 @@ up: build bridges
 	sudo containerlab deploy -t $(TOPO) --reconfigure	
 	docker update --restart=no $$(docker ps -q --filter name=clab-cafeplanalto)
 	-python3 zabbix/pos_up.py
+	-python3 zabbix/z5_web.py
+	-python3 zabbix/z6_triggers.py
+	-python3 zabbix/z7_mapa.py
+	-python3 zabbix/z8_telegram.py
+
+mapa:
+	python3 zabbix/z7_mapa.py
 
 down:
 	-sudo containerlab destroy -t $(TOPO) --cleanup
